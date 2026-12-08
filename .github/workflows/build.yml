@@ -1,0 +1,49 @@
+name: Build VKI Timesheet
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: VKI-Timesheet-Windows-x64
+          - os: macos-15
+            artifact: VKI-Timesheet-macOS-arm64
+          - os: macos-15-intel
+            artifact: VKI-Timesheet-macOS-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m py_compile timesheet.py
+      - run: python timesheet.py --self-test
+      - run: python -m PyInstaller --clean --noconfirm --onefile --console --collect-all truststore --collect-all tzdata --name VKI_Timesheet timesheet.py
+      - if: runner.os == 'Windows'
+        run: .\dist\VKI_Timesheet.exe --self-test
+      - if: runner.os == 'macOS'
+        run: |
+          ./dist/VKI_Timesheet --self-test
+          cp Launch.command dist/Launch.command
+          chmod +x dist/Launch.command
+          ditto -c -k --keepParent dist VKI_Timesheet_mac.zip
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/VKI_Timesheet.exe
+          if-no-files-found: error
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: VKI_Timesheet_mac.zip
+          if-no-files-found: error
