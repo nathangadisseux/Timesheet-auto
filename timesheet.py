@@ -17,21 +17,22 @@ def main():
     # ==========================================
 
     import json
-    import os
     from pathlib import Path
 
-    CONFIG_DIR = (Path(os.environ.get("APPDATA", str(Path.home()))) if sys.platform == "win32" else Path.home() / "Library" / "Application Support" if sys.platform == "darwin" else Path.home() / ".config") / "VKI Timesheet"
+    CONFIG_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
     CONFIG_FILE = CONFIG_DIR / "config.json"
-    settings = json.loads(CONFIG_FILE.read_text(encoding="utf-8")) if CONFIG_FILE.exists() else {}
+    print(f"Configuration: {CONFIG_FILE}")
+    settings = json.loads(CONFIG_FILE.read_text(encoding="utf-8-sig")) if CONFIG_FILE.exists() else {}
+    if not isinstance(settings, dict):
+        raise SystemExit("Invalid config.json: expected a JSON object")
     keys = ("username", "project", "task", "description")
-    if "--setup" in sys.argv or not all(settings.get(k) for k in keys):
+    if "--setup" in sys.argv or not all(isinstance(settings.get(k), str) and settings[k].strip() for k in keys):
         print("=== USER CONFIGURATION ===")
         for key in keys:
             old = settings.get(key, "")
             settings[key] = input(f"{key.title()}" + (f" [{old}]" if old else "") + ": ").strip() or old
             if not settings[key]:
                 raise SystemExit(f"{key} is required")
-        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.write_text(json.dumps({k: settings[k] for k in keys}, indent=2), encoding="utf-8")
     USERNAME, PROJECT, TASK, DESCRIPTION = (settings[k] for k in keys)
 
