@@ -2,9 +2,9 @@
 
 Unofficial tool for VKI Odoo. Confirm institutional authorization before distribution.
 
-Download the matching build from the Actions tab. Windows: extract and double-click VKI_Timesheet.exe. macOS: extract both ZIP layers and open Launch.command or run ./VKI_Timesheet in Terminal. Choose ARM64 for Apple Silicon and x64 for Intel. Binaries are unsigned; follow institutional security policy.
+Download the matching build from the Actions tab. Windows: extract and double-click VKI_Timesheet.exe. macOS: extract both ZIP layers and double-click VKI_Timesheet or run ./VKI_Timesheet in Terminal. Choose ARM64 for Apple Silicon and x64 for Intel. Binaries are unsigned; follow institutional security policy.
 
-First run asks for username, exact project and task names, and description. Settings are saved locally; the Odoo password is requested every time and is not saved.
+Edit config.json directly beside the executable (username, exact project and task names, description). If missing or incomplete, first run prompts for the values. Keep config.json beside the executable. --setup lets you change the values interactively. Existing installations must copy their old settings manually if desired. The Odoo password is requested every time and is not saved.
 
 Normal execution proposes missing hours and submission of complete past weeks, each with explicit confirmation. Confirm only hours actually worked on the selected project. --dry-run is read-only for Odoo; --setup changes local settings. --self-test checks dependencies without connecting to Odoo.
 
