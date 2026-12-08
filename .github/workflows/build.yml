@@ -28,18 +28,21 @@ jobs:
       - run: python timesheet.py --self-test
       - run: python -m PyInstaller --clean --noconfirm --onefile --console --collect-all truststore --collect-all tzdata --name VKI_Timesheet timesheet.py
       - if: runner.os == 'Windows'
-        run: .\dist\VKI_Timesheet.exe --self-test
+        run: |
+          .\dist\VKI_Timesheet.exe --self-test
+          Copy-Item config.example.json dist/config.json
       - if: runner.os == 'macOS'
         run: |
           ./dist/VKI_Timesheet --self-test
-          cp Launch.command dist/Launch.command
-          chmod +x dist/Launch.command
+          cp config.example.json dist/config.json
           ditto -c -k --keepParent dist VKI_Timesheet_mac.zip
       - if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/VKI_Timesheet.exe
+          path: |
+            dist/VKI_Timesheet.exe
+            dist/config.json
           if-no-files-found: error
       - if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
